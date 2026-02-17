@@ -1,0 +1,63 @@
+{% extends "base.html" %} {% block title %}Lokasi Brigade - SIMBP{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold">📍 Lokasi Brigade Pangan</h4>
+    <a href="{{ url_for('beranda') }}" class="btn btn-secondary">
+      ← Kembali ke Beranda
+    </a>
+  </div>
+
+  <!-- LIST BRIGADE -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <table class="table table-bordered table-hover align-middle">
+        <thead class="table-success text-center">
+          <tr>
+            <th>No</th>
+            <th>Nama Brigade</th>
+            <th>Desa</th>
+            <th>Kecamatan</th>
+            <th>Titik Koordinat</th>
+            <th>Langsung Ke Lokasi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for brigade in brigades %}
+          <tr>
+            <td class="text-center">{{ loop.index }}</td>
+            <td>{{ brigade.nama_brigade }}</td>
+            <td>{{ brigade.desa }}</td>
+            <td>{{ brigade.kecamatan }}</td>
+            <td class="text-center">
+              {% if brigade.latitude and brigade.longitude %}
+              <small>
+                {{ decimal_to_dms(brigade.latitude) }} <br />
+                {{ decimal_to_dms(brigade.longitude) }}
+              </small>
+              {% else %}
+              <span class="text-muted">Belum ada lokasi</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if brigade.latitude and brigade.longitude %}
+              <a
+                href="https://www.google.com/maps?q={{ brigade.latitude }},{{ brigade.longitude }}"
+                target="_blank"
+                class="btn btn-sm btn-success"
+              >
+                📍 Buka Google Maps
+              </a>
+              {% else %}
+              <span class="text-muted">Belum ada lokasi</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

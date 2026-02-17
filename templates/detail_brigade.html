@@ -1,0 +1,130 @@
+{% extends "base.html" %} {% block title %}Detail Brigade - SIMBP{% endblock %}
+{% block content %}
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="row g-0">
+    <div class="col-md-4">
+      <img
+        src="{{ url_for('static', filename='uploads/' + (brigade.foto or 'default.jpg')) }}"
+        class="img-fluid rounded-start"
+        alt="{{ brigade.nama_brigade }}"
+      />
+    </div>
+    <div class="col-md-8">
+      <div class="card-body">
+        <h4 class="card-title text-success fw-bold">
+          {{ brigade.nama_brigade }}
+        </h4>
+        <p><strong>Manager:</strong> {{ brigade.nama_manager }}</p>
+        <p><strong>Desa:</strong> {{ brigade.desa }}</p>
+        <p><strong>Kecamatan:</strong> {{ brigade.kecamatan }}</p>
+        <p>
+          <strong>Lahan Konsolidasi:</strong> {{ brigade.lahan_konsolidasi }} Ha
+        </p>
+
+        {% if brigade.latitude and brigade.longitude %}
+        <p>
+          <strong>Koordinat:</strong><br />
+          Latitude: {{ brigade.latitude }}<br />
+          Longitude: {{ brigade.longitude }}
+        </p>
+        {% else %}
+        <p class="text-muted"><strong>Lokasi:</strong> Belum ditentukan</p>
+        {% endif %} {% if session['role'] == 'admin' %}
+        <div class="mt-3">
+          <a
+            href="{{ url_for('edit_brigade', id=brigade.id) }}"
+            class="btn btn-warning btn-sm"
+            >✏️ Edit Brigade</a
+          >
+
+          <form
+            method="POST"
+            action="{{ url_for('hapus_brigade', id=brigade.id) }}"
+            style="display: inline"
+          >
+            <button
+              type="submit"
+              class="btn btn-danger btn-sm"
+              onclick="return confirm('Yakin ingin menghapus brigade ini?');"
+            >
+              🗑️ Hapus Brigade
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if brigade.latitude and brigade.longitude %}
+<hr />
+<h5 class="text-success fw-bold mb-2">📍 Lokasi Brigade</h5>
+
+<div id="map" style="height: 400px" class="rounded shadow-sm mb-4"></div>
+
+<!-- Leaflet CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const lat = {{ brigade.latitude }};
+  const lng = {{ brigade.longitude }};
+
+  const map = L.map('map').setView([lat, lng], 15);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  L.marker([lat, lng])
+    .addTo(map)
+    .bindPopup("<b>{{ brigade.nama_brigade }}</b><br>{{ brigade.desa }}")
+    .openPopup();
+</script>
+{% endif %}
+
+<hr />
+
+<h5 class="text-success fw-bold mb-3">Daftar Alsintan</h5>
+
+<table class="table table-bordered table-striped">
+  <thead class="table-success">
+    <tr>
+      <th>No</th>
+      <th>Nama Alsintan</th>
+      <th>Jumlah</th>
+      <th>Kondisi</th>
+      <th>Tahun Perolehan</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alsintan in alsintans %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ alsintan.nama_alsintan }}</td>
+      <td>{{ alsintan.jumlah }}</td>
+      <td>{{ alsintan.kondisi }}</td>
+      <td>{{ alsintan.tahun_perolehan }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="5" class="text-center text-muted">
+        Belum ada data alsintan.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<a href="{{ url_for('profil_brigade') }}" class="btn btn-secondary btn-sm mt-3">
+  Kembali
+</a>
+
+{% endblock %}

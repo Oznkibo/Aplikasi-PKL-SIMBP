@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Form Brigade - SIMBP{% endblock %}
+
+{% block content %}
+<h3 class="text-center text-success mb-4">{{ 'Edit' if brigade else 'Tambah' }} Brigade & Alsintan</h3>
+
+<form method="POST" enctype="multipart/form-data">
+  <div class="mb-3">
+    <label class="form-label">Nama Brigade</label>
+    <input type="text" name="nama_brigade" class="form-control"
+           value="{{ brigade.nama_brigade if brigade else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Desa</label>
+    <input type="text" name="desa" class="form-control"
+           value="{{ brigade.desa if brigade else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Kecamatan</label>
+    <input type="text" name="kecamatan" class="form-control"
+           value="{{ brigade.kecamatan if brigade else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Lahan Konsolidasi (Ha)</label>
+    <input type="number" step="0.01" name="lahan_konsolidasi" class="form-control"
+           value="{{ brigade.lahan_konsolidasi if brigade else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Nama Manager</label>
+    <input type="text" name="nama_manager" class="form-control"
+           value="{{ brigade.nama_manager if brigade else '' }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Foto Brigade (JPG/PNG)</label>
+    <input type="file" name="foto" class="form-control">
+    {% if brigade and brigade.foto %}
+      <small class="text-muted">Foto saat ini: {{ brigade.foto }}</small>
+    {% endif %}
+  </div>
+
+<hr>
+<h5 class="mt-3">📍 Lokasi Brigade</h5>
+
+<div class="mb-3">
+  <button type="button" class="btn btn-success btn-sm me-2" id="btn-current">
+    📍 Posisi Sekarang
+  </button>
+
+  <button type="button" class="btn btn-primary btn-sm me-2" id="btn-map">
+    🗺️ Pilih dari Peta
+  </button>
+
+  <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-manual">
+    ✍️ Gunakan Koordinat Manual
+  </button>
+</div>
+
+<div class="row mb-3" id="manual-coord" style="display:none;">
+  <div class="col-md-6">
+    <input type="number" step="any" class="form-control"
+           id="manual-lat" placeholder="Latitude (contoh: -2.5489)">
+  </div>
+  <div class="col-md-6">
+    <input type="number" step="any" class="form-control"
+           id="manual-lng" placeholder="Longitude (contoh: 114.0149)">
+  </div>
+</div>
+
+<input type="hidden" name="latitude" id="latitude"
+       value="{{ brigade.latitude if brigade else '' }}">
+<input type="hidden" name="longitude" id="longitude"
+       value="{{ brigade.longitude if brigade else '' }}">
+
+
+<small class="text-muted">
+  Klik peta untuk menentukan lokasi brigade
+</small>
+
+<div id="map" style="height: 400px; border-radius: 10px;" class="my-3"></div>
+
+<input type="hidden" id="latitude" name="latitude"
+       value="{{ brigade.latitude if brigade and brigade.latitude is not none else '' }}">
+
+<input type="hidden" id="longitude" name="longitude"
+       value="{{ brigade.longitude if brigade and brigade.longitude is not none else '' }}">
+
+
+  <hr>
+  <h5>Alsintan Brigade</h5>
+  <div id="alsintan-list">
+    {% if brigade %}
+      {% for als in brigade.alsintan_list %}
+      <div class="alsintan-item mb-3 row">
+        <input type="hidden" name="alsintan_id" value="{{ als.id }}">
+        <div class="col">
+          <input type="text" name="alsintan_nama" class="form-control" value="{{ als.nama_alsintan }}" placeholder="Nama Alsintan">
+        </div>
+        <div class="col">
+          <input type="number" name="alsintan_jumlah" class="form-control" value="{{ als.jumlah }}" placeholder="Jumlah">
+        </div>
+        <div class="col">
+          <select name="alsintan_kondisi" class="form-select">
+            <option value="Baik" {% if als.kondisi=='Baik' %}selected{% endif %}>Baik</option>
+            <option value="Rusak Ringan" {% if als.kondisi=='Rusak Ringan' %}selected{% endif %}>Rusak Ringan</option>
+            <option value="Rusak Berat" {% if als.kondisi=='Rusak Berat' %}selected{% endif %}>Rusak Berat</option>
+          </select>
+        </div>
+        <div class="col">
+          <input type="number" name="alsintan_tahun" class="form-control" value="{{ als.tahun_perolehan }}" placeholder="Tahun">
+        </div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-danger btn-sm remove-alsintan">❌</button>
+        </div>
+      </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <button type="button" class="btn btn-success mb-3" id="add-alsintan">➕ Tambah Alsintan</button>
+
+  <div class="text-end">
+    <a href="{{ url_for('profil_brigade') }}" class="btn btn-secondary me-2">Batal</a>
+    <button type="submit" class="btn btn-primary">Simpan</button>
+  </div>
+</form>
+
+<script>
+document.getElementById('add-alsintan').addEventListener('click', function() {
+  const container = document.getElementById('alsintan-list');
+  const div = document.createElement('div');
+  div.classList.add('alsintan-item', 'mb-3', 'row');
+  div.innerHTML = `
+    <input type="hidden" name="alsintan_id" value="">
+    <div class="col"><input type="text" name="alsintan_nama" class="form-control" placeholder="Nama Alsintan"></div>
+    <div class="col"><input type="number" name="alsintan_jumlah" class="form-control" placeholder="Jumlah"></div>
+    <div class="col">
+      <select name="alsintan_kondisi" class="form-select">
+        <option value="Baik">Baik</option>
+        <option value="Rusak Ringan">Rusak Ringan</option>
+        <option value="Rusak Berat">Rusak Berat</option>
+      </select>
+    </div>
+    <div class="col"><input type="number" name="alsintan_tahun" class="form-control" placeholder="Tahun"></div>
+    <div class="col-auto"><button type="button" class="btn btn-danger btn-sm remove-alsintan">❌</button></div>
+  `;
+  container.appendChild(div);
+});
+
+document.addEventListener('click', function(e){
+  if(e.target && e.target.classList.contains('remove-alsintan')){
+    e.target.closest('.alsintan-item').remove();
+  }
+});
+
+<scrip>
+document.addEventListener("DOMContentLoaded", function () {
+  const latInput = document.getElementById("latitude");
+  const lngInput = document.getElementById("longitude");
+
+  let lat = latInput.value ? parseFloat(latInput.value) : -2.9;
+  let lng = lngInput.value ? parseFloat(lngInput.value) : 114.8;
+
+  const map = L.map("map").setView([lat, lng], 8);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  let marker = null;
+
+  if (latInput.value && lngInput.value) {
+    marker = L.marker([lat, lng]).addTo(map);
+  }
+
+  map.on("click", function (e) {
+    if (marker) map.removeLayer(marker);
+    marker = L.marker(e.latlng).addTo(map);
+
+    latInput.value = e.latlng.lat;
+    lngInput.value = e.latlng.lng;
+  });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const latInput = document.getElementById("latitude");
+  const lngInput = document.getElementById("longitude");
+
+  let lat = latInput.value ? parseFloat(latInput.value) : -2.9;
+  let lng = lngInput.value ? parseFloat(lngInput.value) : 114.8;
+
+  const map = L.map("map").setView([lat, lng], 10);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "© OpenStreetMap"
+  }).addTo(map);
+
+  let marker = null;
+  if (latInput.value && lngInput.value) {
+    marker = L.marker([lat, lng]).addTo(map);
+  }
+
+  // === PILIH DARI PETA ===
+  document.getElementById("btn-map").onclick = () => {
+    map.once("click", e => {
+      if (marker) map.removeLayer(marker);
+      marker = L.marker(e.latlng).addTo(map);
+      latInput.value = e.latlng.lat;
+      lngInput.value = e.latlng.lng;
+    });
+  };
+
+  // === POSISI SEKARANG ===
+  document.getElementById("btn-current").onclick = () => {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const latlng = [pos.coords.latitude, pos.coords.longitude];
+      map.setView(latlng, 15);
+      if (marker) map.removeLayer(marker);
+      marker = L.marker(latlng).addTo(map);
+      latInput.value = latlng[0];
+      lngInput.value = latlng[1];
+    });
+  };
+
+  // === MANUAL ===
+  document.getElementById("btn-manual").onclick = () => {
+    document.getElementById("manual-coord").style.display = "flex";
+  };
+
+  document.getElementById("manual-coord").addEventListener("change", () => {
+    const lat = document.getElementById("manual-lat").value;
+    const lng = document.getElementById("manual-lng").value;
+    if (lat && lng) {
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([lat, lng]).addTo(map);
+      map.setView([lat, lng], 14);
+      latInput.value = lat;
+      lngInput.value = lng;
+    }
+  });
+});
+</script>
+
+</script>
+{% endblock %}

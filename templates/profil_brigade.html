@@ -1,0 +1,70 @@
+{% extends "base.html" %} {% block title %}Profil Brigade - SIMBP{% endblock %}
+{% block content %}
+
+<h3 class="text-center text-success mb-4 fw-bold">📋 PROFIL BRIGADE PANGAN</h3>
+
+{% if session.get('role') == 'admin' %}
+<div class="mb-3 text-end">
+  <a href="{{ url_for('tambah_brigade') }}" class="btn btn-success btn-sm">
+    ➕ Tambah Brigade
+  </a>
+</div>
+{% endif %}
+
+<div class="row">
+  {% for brigade in brigades %}
+  <div class="col-md-4 mb-4">
+    <div class="card shadow-sm border-0 h-100">
+      <img
+        src="{{ url_for('static', filename='uploads/' + (brigade.foto or 'default.jpg')) }}"
+        class="card-img-top"
+        alt="{{ brigade.nama_brigade }}"
+        height="200"
+      />
+      <div class="card-body">
+        <h5 class="card-title text-success fw-bold">
+          {{ brigade.nama_brigade }}
+        </h5>
+        <p class="mb-1"><strong>Manager:</strong> {{ brigade.nama_manager }}</p>
+        <p class="mb-1"><strong>Desa:</strong> {{ brigade.desa }}</p>
+        <p class="mb-1"><strong>Kecamatan:</strong> {{ brigade.kecamatan }}</p>
+        <p><strong>Luas Lahan:</strong> {{ brigade.lahan_konsolidasi }} Ha</p>
+      </div>
+
+      <div class="card-footer bg-white text-center">
+        <a
+          href="{{ url_for('detail_brigade', id=brigade.id) }}"
+          class="btn btn-success btn-sm me-1"
+        >
+          Lihat Detail
+        </a>
+        {% if session.get('role') == 'admin' %}
+        <a
+          href="{{ url_for('edit_brigade', id=brigade.id) }}"
+          class="btn btn-warning btn-sm me-1"
+        >
+          Edit
+        </a>
+        <form
+          method="POST"
+          action="{{ url_for('hapus_brigade', id=brigade.id) }}"
+          style="display: inline"
+        >
+          <button
+            type="submit"
+            class="btn btn-danger btn-sm"
+            onclick="return confirm('Yakin ingin menghapus brigade ini?')"
+          >
+            Hapus
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-center text-muted">Belum ada data brigade yang tersedia.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

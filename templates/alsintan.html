@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Data Alsintan - SIMBP{% endblock %}
+
+{% block content %}
+<h3 class="text-center text-success mb-4 fw-bold">🚜 DATA ALSINTAN</h3>
+
+<!-- Filter Form -->
+<div class="col-md-4">
+  <select name="jenis" class="form-select">
+    <option value="">Semua Jenis Alsintan</option>
+    {% for jenis in jenis_alsintan_list %}
+      <option value="{{ jenis }}"
+        {% if jenis_selected == jenis %}selected{% endif %}>
+        {{ jenis }}
+      </option>
+    {% endfor %}
+  </select>
+</div>
+
+
+  <div class="col-md-3">
+    <select name="kondisi" class="form-select">
+      <option value="">Semua Kondisi</option>
+      <option value="Baik" {% if kondisi_selected=='Baik' %}selected{% endif %}>Baik</option>
+      <option value="Rusak Ringan" {% if kondisi_selected=='Rusak Ringan' %}selected{% endif %}>Rusak Ringan</option>
+      <option value="Rusak Berat" {% if kondisi_selected=='Rusak Berat' %}selected{% endif %}>Rusak Berat</option>
+    </select>
+  </div>
+
+  <div class="col-md-3">
+    <select name="tahun" class="form-select">
+      <option value="all">Semua Tahun</option>
+      <option value="2025">2025</option>
+      <option value="2024">2024</option>
+    </select>
+  </div>
+
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">Filter</button>
+  </div>
+</form>
+
+<div class="d-flex justify-content-end mb-3">
+  <a href="{{ url_for('export_alsintan_excel') }}" class="btn btn-outline-success me-2">📄 Export Excel</a>
+  <a href="{{ url_for('export_alsintan_pdf') }}" class="btn btn-outline-danger">🧾 Export PDF</a>
+</div>
+
+
+<div class="row text-center mb-4">
+  <div class="col-md-3">
+    <div class="card bg-primary text-white p-2">
+      <h5>Total Alsintan</h5>
+      <h4>{{ total_semua }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-success text-white p-2">
+      <h6>Baik</h6>
+      <h5>{{ total_baik }}</h5>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-warning text-dark p-2">
+      <h6>Rusak Ringan</h6>
+      <h5>{{ total_ringan }}</h5>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card bg-danger text-white p-2">
+      <h6>Rusak Berat</h6>
+      <h5>{{ total_berat }}</h5>
+    </div>
+  </div>
+</div>
+ 
+<!-- Tabel data -->
+<table class="table table-bordered table-striped align-middle">
+  <thead class="table-success text-center">
+    <tr>
+      <th>No</th>
+      <th>Jenis Alsintan</th>
+      <th>Jumlah</th>
+      <th>Kondisi</th>
+      <th>Tahun</th>
+      <th>Brigade</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for alsintan in alsintans %}
+    <tr>
+      <td class="text-center">{{ loop.index }}</td>
+      <td>{{ alsintan.nama_alsintan }}</td>
+      <td class="text-center">{{ alsintan.jumlah }}</td>
+      <td>{{ alsintan.kondisi }}</td>
+      <td class="text-center">{{ alsintan.tahun_perolehan }}</td>
+      <td>{{ alsintan.brigade.nama_brigade }}</td>
+    </tr>
+    {% else %}
+    <tr>
+      <td colspan="6" class="text-center text-muted">
+        Tidak ditemukan data sesuai filter.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends "base.html" %} {% block title %}Beranda - SIMBP{% endblock %} {%
+block content %}
+
+<!-- ===== SLIDESHOW FULL WIDTH ===== -->
+<div class="carousel-full no-container">
+  <div
+    id="slideBrigade"
+    class="carousel slide carousel-fade"
+    data-bs-ride="carousel"
+  >
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="{{ url_for('static', filename='img/slide1.jpg') }}" />
+      </div>
+
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='img/slide2.jpg') }}" />
+      </div>
+
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='img/slide3.jpg') }}" />
+      </div>
+
+      <div class="carousel-item">
+        <img src="{{ url_for('static', filename='img/slide4.jpg') }}" />
+      </div>
+    </div>
+
+    <button
+      class="carousel-control-prev"
+      type="button"
+      data-bs-target="#slideBrigade"
+      data-bs-slide="prev"
+    >
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button
+      class="carousel-control-next"
+      type="button"
+      data-bs-target="#slideBrigade"
+      data-bs-slide="next"
+    >
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== MENU CEPAT ===== -->
+<div class="row g-4 my-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm h-100 text-center">
+      <div class="card-body">
+        <h5 class="card-title fw-bold">📍 Lokasi Brigade</h5>
+        <p class="card-text">
+          Lihat lokasi Brigade Pangan dan petunjuk arah di peta
+        </p>
+        <a href="{{ url_for('lokasi_brigade') }}" class="btn btn-success">
+          Lihat Lokasi
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHART SECTION ================= -->
+<div class="row g-4 mb-4">
+  <!-- Chart Kondisi -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title text-center fw-bold mb-3">Kondisi Alsintan</h5>
+        <canvas id="chartKondisi" height="230"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Kecamatan -->
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h5 class="card-title text-center fw-bold mb-3">
+          Jumlah Alsintan per Kecamatan
+        </h5>
+        <canvas id="chartKecamatan" height="230"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CHART JS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // ====== CHART KONDISI ======
+  const chartKondisi = new Chart(
+    document.getElementById('chartKondisi'),
+    {
+      type: 'doughnut',
+      data: {
+        labels: ['Baik', 'Rusak Ringan', 'Rusak Berat'],
+        datasets: [{
+          data: [
+            {{ total_baik|default(0) }},
+            {{ total_ringan|default(0) }},
+            {{ total_berat|default(0) }}
+          ],
+          backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    }
+  );
+
+  // ====== CHART PER KECAMATAN ======
+  const chartKecamatan = new Chart(
+    document.getElementById('chartKecamatan'),
+    {
+      type: 'bar',
+      data: {
+        labels: {{ kecamatan_labels|tojson }},
+        datasets: [{
+          label: 'Jumlah Alsintan',
+          data: {{ kecamatan_totals|tojson }},
+          backgroundColor: '#0d6efd',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        indexAxis: 'y',
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true
+          }
+        }
+      }
+    }
+  );
+</script>
+
+{% endblock %}

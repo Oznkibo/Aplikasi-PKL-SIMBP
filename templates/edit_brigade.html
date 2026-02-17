@@ -1,0 +1,193 @@
+{% extends "base.html" %} {% block title %}Form Brigade - SIMBP{% endblock %} {%
+block content %}
+<h3 class="text-center text-primary mb-4">Form Brigade & Alsintan</h3>
+
+<form method="POST">
+  <div class="mb-3">
+    <label class="form-label">Nama Brigade</label>
+    <input
+      type="text"
+      name="nama_brigade"
+      class="form-control"
+      value="{{ brigade.nama_brigade if brigade else '' }}"
+      required
+    />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Alamat</label>
+    <input
+      type="text"
+      name="alamat"
+      class="form-control"
+      value="{{ brigade.alamat if brigade else '' }}"
+    />
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Keterangan</label>
+    <input
+      type="text"
+      name="keterangan"
+      class="form-control"
+      value="{{ brigade.keterangan if brigade else '' }}"
+    />
+  </div>
+
+  <hr />
+  <h5 class="mt-3">📍 Lokasi Brigade</h5>
+
+  <div class="mb-2">
+    <small class="text-muted"> Klik peta untuk memilih lokasi brigade </small>
+  </div>
+
+  <div id="map" style="height: 400px; border-radius: 10px"></div>
+
+  <input
+    type="hidden"
+    name="latitude"
+    id="latitude"
+    value="{{ brigade.latitude if brigade and brigade.latitude is not none else '' }}"
+  />
+  <input
+    type="hidden"
+    name="longitude"
+    id="longitude"
+    value="{{ brigade.longitude if brigade and brigade.longitude is not none else '' }}"
+  />
+
+  <hr />
+  <h5>Alsintan Brigade</h5>
+  <div id="alsintan-list">
+    {% if brigade %} {% for als in brigade.alsintans %}
+    <div class="alsintan-item mb-3 row">
+      <input type="hidden" name="alsintan_id" value="{{ als.id }}" />
+      <div class="col">
+        <input
+          type="text"
+          name="alsintan_nama"
+          class="form-control"
+          value="{{ als.nama_alsintan }}"
+          placeholder="Nama Alsintan"
+        />
+      </div>
+      <div class="col">
+        <input
+          type="number"
+          name="alsintan_jumlah"
+          class="form-control"
+          value="{{ als.jumlah }}"
+          placeholder="Jumlah"
+        />
+      </div>
+      <div class="col">
+        <select name="alsintan_kondisi" class="form-select">
+          <option
+            value="Baik"
+            {%
+            if
+            als.kondisi=""
+            ="Baik"
+            %}selected{%
+            endif
+            %}
+          >
+            Baik
+          </option>
+          <option
+            value="Rusak Ringan"
+            {%
+            if
+            als.kondisi=""
+            ="Rusak Ringan"
+            %}selected{%
+            endif
+            %}
+          >
+            Rusak Ringan
+          </option>
+          <option
+            value="Rusak Berat"
+            {%
+            if
+            als.kondisi=""
+            ="Rusak Berat"
+            %}selected{%
+            endif
+            %}
+          >
+            Rusak Berat
+          </option>
+        </select>
+      </div>
+      <div class="col">
+        <input
+          type="number"
+          name="alsintan_tahun"
+          class="form-control"
+          value="{{ als.tahun_perolehan }}"
+          placeholder="Tahun"
+        />
+      </div>
+      <div class="col-auto">
+        <button type="button" class="btn btn-danger btn-sm remove-alsintan">
+          ❌
+        </button>
+      </div>
+    </div>
+    {% endfor %} {% endif %}
+  </div>
+
+  <button type="button" class="btn btn-success mb-3" id="add-alsintan">
+    ➕ Tambah Alsintan
+  </button>
+
+  <div class="text-end">
+    <a href="{{ url_for('profil_brigade') }}" class="btn btn-secondary me-2"
+      >Batal</a
+    >
+    <button type="submit" class="btn btn-primary">Simpan</button>
+  </div>
+</form>
+
+<script>
+  /* ===== TAMBAH ALSINTAN ===== */
+  document
+    .getElementById("add-alsintan")
+    .addEventListener("click", function () {
+      const container = document.getElementById("alsintan-list");
+      const div = document.createElement("div");
+      div.classList.add("alsintan-item", "mb-3", "row");
+      div.innerHTML = `
+    <input type="hidden" name="alsintan_id" value="">
+    <div class="col"><input type="text" name="alsintan_nama" class="form-control" placeholder="Nama Alsintan"></div>
+    <div class="col"><input type="number" name="alsintan_jumlah" class="form-control" placeholder="Jumlah"></div>
+    <div class="col">
+      <select name="alsintan_kondisi" class="form-select">
+        <option value="Baik">Baik</option>
+        <option value="Rusak Ringan">Rusak Ringan</option>
+        <option value="Rusak Berat">Rusak Berat</option>
+      </select>
+    </div>
+    <div class="col"><input type="number" name="alsintan_tahun" class="form-control" placeholder="Tahun"></div>
+    <div class="col-auto"><button type="button" class="btn btn-danger btn-sm remove-alsintan">❌</button></div>
+  `;
+      container.appendChild(div);
+    });
+
+  /* ===== HAPUS ALSINTAN ===== */
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.classList.contains("remove-alsintan")) {
+      e.target.closest(".alsintan-item").remove();
+    }
+  });
+
+  /* ===== FIX LATITUDE & LONGITUDE ===== */
+  document.querySelector("form").addEventListener("submit", function () {
+    const lat = document.getElementById("latitude");
+    const lng = document.getElementById("longitude");
+
+    if (!lat.value || lat.value === "None") lat.value = "";
+    if (!lng.value || lng.value === "None") lng.value = "";
+  });
+</script>
+
+{% endblock %}
